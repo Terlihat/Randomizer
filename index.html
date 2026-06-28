@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Randomizer Web App - v1.0.0</title>
+    <link rel="icon" type="image/x-icon" href="https://username.github.io/repo-name/favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between antialiased">
+
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2 rounded-lg text-white shadow-lg shadow-indigo-500/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">High Shuffler</h1>
+                    <p class="text-xs text-slate-400">Randomizer Baris Angka Tingkat Tinggi</p>
+                </div>
+            </div>
+            <span class="bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-2.5 py-1 rounded-full border border-indigo-500/20">
+                v1.0.0
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-grow">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <label for="inputData" class="block text-sm font-semibold text-slate-300">Data Input (Masukkan Angka Per Baris)</label>
+                    <span id="inputCount" class="text-xs text-slate-400 bg-slate-700 px-2 py-0.5 rounded">0 Baris</span>
+                </div>
+                <textarea 
+                    id="inputData" 
+                    class="w-full h-80 bg-slate-900 border border-slate-700 rounded-xl p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none font-mono text-sm leading-relaxed"
+                    placeholder="Masukkan atau tempel (paste) 300 baris angka Anda di sini..."
+                    oninput="updateLineCount('inputData', 'inputCount')"
+                ></textarea>
+                <div class="mt-4 flex space-x-3">
+                    <button 
+                        onclick="generateSampleData()" 
+                        class="text-xs text-indigo-400 hover:text-indigo-300 font-medium transition duration-200"
+                    >
+                        + Generate 300 Baris Contoh
+                    </button>
+                    <span class="text-slate-600 text-xs">|</span>
+                    <button 
+                        onclick="clearInput()" 
+                        class="text-xs text-rose-400 hover:text-rose-300 font-medium transition duration-200"
+                    >
+                        Bersihkan
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <label for="outputData" class="block text-sm font-semibold text-slate-300">Hasil Pengocokan (High Shuffle)</label>
+                    <span id="outputCount" class="text-xs text-slate-400 bg-slate-700 px-2 py-0.5 rounded">0 Baris</span>
+                </div>
+                <textarea 
+                    id="outputData" 
+                    readonly
+                    class="w-full h-80 bg-slate-900/50 border border-slate-800 rounded-xl p-4 text-emerald-400 focus:outline-none resize-none font-mono text-sm leading-relaxed cursor-default"
+                    placeholder="Hasil acak akan muncul di sini setelah Anda menekan tombol kocok..."
+                ></textarea>
+                <div class="mt-4 flex justify-end">
+                    <button 
+                        id="copyBtn"
+                        onclick="copyToClipboard()" 
+                        disabled
+                        class="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl transition duration-200 flex items-center space-x-2 shadow-md"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Salin Hasil</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <button 
+                onclick="processShuffle()" 
+                class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold rounded-2xl shadow-xl shadow-indigo-500/20 transform hover:-translate-y-0.5 active:translate-y-0 transition duration-200 flex items-center space-x-3 text-lg"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 animate-spin-slow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.213 6H16" />
+                </svg>
+                <span>Kocok Sekarang (High Shuffle)</span>
+            </button>
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-950/40 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4">
+            &copy; 2026 High Shuffler App • Versi 1.0.0 • Menggunakan Algoritma Fisher-Yates yang Dioptimalkan
+        </div>
+    </footer>
+
+    <script>
+        // Fungsi menghitung jumlah baris yang terisi
+        function updateLineCount(textareaId, countId) {
+            const text = document.getElementById(textareaId).value;
+            // Memisahkan baris dan memfilter string kosong agar akurat
+            const lines = text.split('\n').filter(line => line.trim() !== '');
+            document.getElementById(countId).innerText = `${lines.length} Baris`;
+            return lines;
+        }
+
+        // Fitur Pembuat Data Contoh (300 Baris Angka Acak Mendekati Kasus Pengguna)
+        function generateSampleData() {
+            let sample = [];
+            for (let i = 1; i <= 300; i++) {
+                // Membuat angka random 5 digit sebagai contoh
+                sample.push(Math.floor(10000 + Math.random() * 90000));
+            }
+            document.getElementById('inputData').value = sample.join('\n');
+            updateLineCount('inputData', 'inputCount');
+        }
+
+        // Fitur membersihkan layar input
+        function clearInput() {
+            document.getElementById('inputData').value = '';
+            document.getElementById('outputData').value = '';
+            updateLineCount('inputData', 'inputCount');
+            updateLineCount('outputData', 'outputCount');
+            document.getElementById('copyBtn').disabled = true;
+        }
+
+        /**
+         * Algoritma High Shuffle (Fisher-Yates)
+         * Algoritma dengan kompleksitas O(n) yang memberikan keacakan mutlak & unbiased
+         */
+        function highShuffle(array) {
+            let currentIndex = array.length, randomIndex;
+
+            // Selama masih ada elemen yang belum dikocok
+            while (currentIndex !== 0) {
+                // Pilih elemen yang tersisa secara acak
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+
+                // Tukar dengan elemen saat ini
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]
+                ];
+            }
+            return array;
+        }
+
+        // Fungsi Utama Pemrosesan
+        function processShuffle() {
+            const inputArea = document.getElementById('inputData');
+            const outputArea = document.getElementById('outputData');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // Ambil data baris per baris
+            let lines = inputArea.value.split('\n').filter(line => line.trim() !== '');
+
+            if (lines.length === 0) {
+                alert('Silakan masukkan data angka terlebih dahulu!');
+                return;
+            }
+
+            // Lakukan pengocokan tingkat tinggi dengan menduplikasi array agar data asli aman
+            let shuffledLines = highShuffle([...lines]);
+
+            // Tampilkan ke output
+            outputArea.value = shuffledLines.join('\n');
+            
+            // Update counter output dan aktifkan tombol salin
+            updateLineCount('outputData', 'outputCount');
+            copyBtn.disabled = false;
+        }
+
+        // Fungsi menyalin teks ke clipboard dengan UI feedback
+        function copyToClipboard() {
+            const outputArea = document.getElementById('outputData');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            if (!outputArea.value) return;
+
+            navigator.clipboard.writeText(outputArea.value).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="text-emerald-400">Tersalin!</span>
+                `;
+                copyBtn.classList.add('border', 'border-emerald-500/30');
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.classList.remove('border', 'border-emerald-500/30');
+                }, 2000);
+            }).catch(err => {
+                console.error('Gagal menyalin teks: ', err);
+            });
+        }
+    </script>
+</body>
+</html>
