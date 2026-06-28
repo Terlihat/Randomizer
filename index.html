@@ -3,218 +3,425 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>High Randomizer Web App - v1.0.0</title>
+    <title>High Shuffler Quantum - v1.5.0</title>
     <link rel="icon" type="image/x-icon" href="https://username.github.io/repo-name/favicon.ico">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; transition: background-color 0.3s, color 0.3s; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        @keyframes custom-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-custom { animation: custom-spin 1s linear infinite; }
+        
+        /* Batas Scrollbar Premium */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Varian Tema Dinamis */
+        body.theme-matrix { background-color: #050811; --primary: #6366f1; --accent: #10b981; --highlight: rgba(16, 185, 129, 0.2); }
+        body.theme-cyberpunk { background-color: #0f0514; --primary: #f43f5e; --accent: #e11d48; --highlight: rgba(244, 63, 94, 0.25); }
+        body.theme-nordic { background-color: #0b132b; --primary: #38bdf8; --accent: #0284c7; --highlight: rgba(56, 189, 248, 0.2); }
+
+        .highlight-match { background-color: var(--highlight); border-bottom: 2px solid var(--accent); color: #ffffff; font-weight: 600; padding: 0 2px; }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between antialiased">
+<body class="theme-matrix text-slate-200 min-h-screen flex flex-col antialiased">
 
-    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 p-2 rounded-lg text-white shadow-lg shadow-indigo-500/30">
+    <header class="border-b border-white/5 bg-black/20 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="bg-gradient-to-tr from-indigo-600 to-emerald-500 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-500/10">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight text-white">High Shuffler</h1>
-                    <p class="text-xs text-slate-400">Randomizer Baris Angka Tingkat Tinggi</p>
+                    <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">Quantum Shuffler Engine</h1>
+                    <p class="text-[11px] text-slate-500 font-medium">Advanced Multi-Mode Sampling Workspace</p>
                 </div>
             </div>
-            <span class="bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-2.5 py-1 rounded-full border border-indigo-500/20">
-                v1.0.0
-            </span>
+            
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-2 bg-white/5 p-1 rounded-xl border border-white/5 text-xs font-semibold">
+                    <button onclick="changeTheme('matrix')" class="px-2.5 py-1 rounded-lg text-emerald-400 bg-black/40 hover:bg-black/20 transition">Matrix</button>
+                    <button onclick="changeTheme('cyberpunk')" class="px-2.5 py-1 rounded-lg text-rose-400 hover:bg-black/20 transition">Cyber</button>
+                    <button onclick="changeTheme('nordic')" class="px-2.5 py-1 rounded-lg text-sky-400 hover:bg-black/20 transition">Nordic</button>
+                </div>
+                <div class="hidden md:flex flex-col items-end font-mono text-right">
+                    <span id="currentTime" class="text-[11px] text-slate-400">00:00:00</span>
+                    <span class="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">v1.5.0 Stable</span>
+                </div>
+            </div>
         </div>
     </header>
 
-    <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-grow">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <main class="max-w-7xl w-full mx-auto px-6 py-8 flex-grow grid grid-cols-12 gap-8">
+        
+        <div class="col-span-12 lg:col-span-4 space-y-6">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 grid grid-cols-2 gap-4 shadow-xl">
+                <div class="col-span-2 bg-black/30 p-3 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Total Baris Masuk</p>
+                    <p id="statTotal" class="text-xl font-bold text-white mt-0.5">0 <span class="text-xs font-normal text-slate-400">Baris</span></p>
+                </div>
+                <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Nilai Max</p>
+                    <p id="statMax" class="text-base font-bold text-indigo-400 mt-0.5">-</p>
+                </div>
+                <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Nilai Min</p>
+                    <p id="statMin" class="text-base font-bold text-emerald-400 mt-0.5">-</p>
+                </div>
+            </div>
+
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col justify-between relative shadow-2xl">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                            Papan Input Data
+                        </h3>
+                        <span id="duplicateBadge" class="hidden text-[10px] bg-amber-500/10 text-amber-400 px-2.5 py-0.5 rounded-lg border border-amber-500/20 font-bold animate-pulse">DUPLIKAT DETECTED</span>
+                    </div>
+
+                    <div id="dropZone" class="border-2 border-dashed border-white/5 hover:border-indigo-500/40 rounded-2xl transition-all duration-150">
+                        <textarea 
+                            id="inputData" 
+                            class="w-full h-80 bg-black/40 text-slate-300 p-4 focus:outline-none resize-none mono text-xs leading-relaxed rounded-2xl block"
+                            placeholder="Drop file .txt/.csv di sini atau salin data angka Anda..."
+                            oninput="analyzeInputData()"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="generateSampleData()" class="text-[10px] bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 px-3 py-2 rounded-xl transition font-bold">+ GENERATE 300</button>
+                    <button id="cleanDupesBtn" onclick="removeDuplicates()" class="text-[10px] bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-400 px-3 py-2 rounded-xl transition font-bold hidden">BERSIHKAN</button>
+                    <button onclick="resetWorkspace()" class="text-[10px] bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 px-3 py-2 rounded-xl transition font-bold ml-auto">RESET</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-8 space-y-6">
             
-            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col">
-                <div class="flex justify-between items-center mb-4">
-                    <label for="inputData" class="block text-sm font-semibold text-slate-300">Data Input (Masukkan Angka Per Baris)</label>
-                    <span id="inputCount" class="text-xs text-slate-400 bg-slate-700 px-2 py-0.5 rounded">0 Baris</span>
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-5 grid grid-cols-1 md:grid-cols-4 gap-4 shadow-xl">
+                <div class="flex flex-col space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mode Operasi</span>
+                    <select id="engineMode" onchange="toggleModeUI()" class="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs outline-none text-slate-200 cursor-pointer">
+                        <option value="all">Kocok Semua Data</option>
+                        <option value="sample">Ekstraksi Sampel (Draw)</option>
+                    </select>
                 </div>
-                <textarea 
-                    id="inputData" 
-                    class="w-full h-80 bg-slate-900 border border-slate-700 rounded-xl p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none font-mono text-sm leading-relaxed"
-                    placeholder="Masukkan atau tempel (paste) 300 baris angka Anda di sini..."
-                    oninput="updateLineCount('inputData', 'inputCount')"
-                ></textarea>
-                <div class="mt-4 flex space-x-3">
+
+                <div id="sampleSizeWrapper" class="flex flex-col space-y-1 hidden">
+                    <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Jumlah Pemenang (X)</span>
+                    <input type="number" id="sampleSize" min="1" value="5" class="bg-black/40 border border-amber-500/20 rounded-xl px-3 py-1.5 text-xs outline-none text-amber-400 font-bold font-mono">
+                </div>
+
+                <div id="segmentWrapper" class="flex flex-col space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Segmentasi Blok</span>
+                    <input type="number" id="groupSize" min="1" placeholder="Baris / Grup" class="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs outline-none text-indigo-400 font-bold font-mono">
+                </div>
+
+                <div class="flex flex-col space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tipe Pemisah</span>
+                    <select id="delimiter" class="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs outline-none text-slate-300 cursor-pointer">
+                        <option value="newline">Baris Baru (Enter)</option>
+                        <option value="comma">Koma ( , )</option>
+                        <option value="semicolon">Titik Koma ( ; )</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-start md:justify-center pt-4 select-none">
+                    <label class="flex items-center cursor-pointer group">
+                        <input type="checkbox" id="toggleNumbering" class="sr-only peer">
+                        <div class="w-8 h-4 bg-slate-700 rounded-full peer peer-checked:bg-indigo-600 transition-all after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4 relative"></div>
+                        <span class="ml-2 text-xs font-bold text-slate-500 group-hover:text-slate-300 transition uppercase tracking-widest">Nomor Urut</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-6 flex flex-col relative shadow-2xl">
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                    
+                    <div class="relative w-full max-w-sm flex items-center">
+                        <input type="text" id="searchInput" oninput="executeRenderPipeline()" placeholder="Cari angka di dalam papan hasil..." class="w-full bg-black/40 border border-white/5 rounded-xl pl-9 pr-24 py-2 text-xs focus:ring-1 focus:ring-indigo-500 outline-none text-emerald-400 font-mono">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        <span id="searchCounter" class="absolute right-3 text-[10px] text-slate-400 font-mono font-bold"></span>
+                    </div>
+
+                    <div class="flex items-center space-x-3 ml-auto">
+                        <button id="downloadBtn" onclick="downloadResultFile()" disabled class="p-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-slate-400 transition disabled:opacity-20 disabled:cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        </button>
+                        <button id="copyBtn" onclick="copyResultsToClipboard()" disabled class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-20 text-white text-xs font-bold rounded-xl transition tracking-wider">
+                            SALIN DATA
+                        </button>
+                    </div>
+                </div>
+
+                <div id="outputContainer" class="w-full h-80 bg-black/40 border border-white/5 rounded-2xl p-4 overflow-y-auto mono text-xs leading-relaxed text-emerald-400 whitespace-pre-wrap select-text transition-all">
+                    <span class="text-slate-600 italic">Menunggu eksekusi pengocokan matriks data...</span>
+                </div>
+                
+                <div class="mt-6">
                     <button 
-                        onclick="generateSampleData()" 
-                        class="text-xs text-indigo-400 hover:text-indigo-300 font-medium transition duration-200"
+                        id="shuffleBtn"
+                        onclick="runQuantumShuffle()" 
+                        class="w-full py-4 bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-bold rounded-2xl shadow-xl transition-all flex items-center justify-center space-x-3 text-sm tracking-widest uppercase cursor-pointer"
                     >
-                        + Generate 300 Baris Contoh
-                    </button>
-                    <span class="text-slate-600 text-xs">|</span>
-                    <button 
-                        onclick="clearInput()" 
-                        class="text-xs text-rose-400 hover:text-rose-300 font-medium transition duration-200"
-                    >
-                        Bersihkan
+                        <svg id="shuffleIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.213 6H16" /></svg>
+                        <span id="shuffleBtnText">Jalankan Pengocokan Matriks</span>
                     </button>
                 </div>
             </div>
 
-            <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col">
-                <div class="flex justify-between items-center mb-4">
-                    <label for="outputData" class="block text-sm font-semibold text-slate-300">Hasil Pengocokan (High Shuffle)</label>
-                    <span id="outputCount" class="text-xs text-slate-400 bg-slate-700 px-2 py-0.5 rounded">0 Baris</span>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between text-[11px]">
+                <div class="flex items-center space-x-3">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="font-bold text-slate-500 uppercase tracking-widest">Status Log:</span>
+                    <span id="operationLog" class="text-slate-400 mono">Engine Quantum siap beroperasi.</span>
                 </div>
-                <textarea 
-                    id="outputData" 
-                    readonly
-                    class="w-full h-80 bg-slate-900/50 border border-slate-800 rounded-xl p-4 text-emerald-400 focus:outline-none resize-none font-mono text-sm leading-relaxed cursor-default"
-                    placeholder="Hasil acak akan muncul di sini setelah Anda menekan tombol kocok..."
-                ></textarea>
-                <div class="mt-4 flex justify-end">
-                    <button 
-                        id="copyBtn"
-                        onclick="copyToClipboard()" 
-                        disabled
-                        class="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl transition duration-200 flex items-center space-x-2 shadow-md"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                        </svg>
-                        <span>Salin Hasil</span>
-                    </button>
-                </div>
+                <div class="font-bold font-mono text-emerald-400 uppercase tracking-wider">Secure Sandbox Mode</div>
             </div>
-
         </div>
 
-        <div class="mt-8 flex justify-center">
-            <button 
-                onclick="processShuffle()" 
-                class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold rounded-2xl shadow-xl shadow-indigo-500/20 transform hover:-translate-y-0.5 active:translate-y-0 transition duration-200 flex items-center space-x-3 text-lg"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 animate-spin-slow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.213 6H16" />
-                </svg>
-                <span>Kocok Sekarang (High Shuffle)</span>
-            </button>
-        </div>
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-950/40 py-4 text-center text-xs text-slate-500">
-        <div class="max-w-5xl mx-auto px-4">
-            &copy; 2026 High Shuffler App • Versi 1.0.0 • Menggunakan Algoritma Fisher-Yates yang Dioptimalkan
+    <footer class="border-t border-white/5 bg-black/40 py-6 text-center sm:text-left">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">
+            <p>&copy; 2026 Quantum Shuffler Suite • Versi 1.5.0</p>
+            <div class="flex space-x-4 text-slate-500 font-normal normal-case">
+                <span>Tokenizer: Double-Pass Filter</span>
+                <span>Complexity: Linear O(n)</span>
+            </div>
         </div>
     </footer>
 
     <script>
-        // Fungsi menghitung jumlah baris yang terisi
-        function updateLineCount(textareaId, countId) {
-            const text = document.getElementById(textareaId).value;
-            // Memisahkan baris dan memfilter string kosong agar akurat
-            const lines = text.split('\n').filter(line => line.trim() !== '');
-            document.getElementById(countId).innerText = `${lines.length} Baris`;
-            return lines;
+        let rawShuffledData = [];
+
+        setInterval(() => {
+            document.getElementById('currentTime').innerText = new Date().toLocaleTimeString('id-ID');
+        }, 1000);
+
+        function changeTheme(themeName) {
+            document.body.className = `theme-${themeName} text-slate-200 min-h-screen flex flex-col antialiased`;
+            document.getElementById('operationLog').innerText = `Tema visual diubah ke mode: ${themeName.toUpperCase()}`;
         }
 
-        // Fitur Pembuat Data Contoh (300 Baris Angka Acak Mendekati Kasus Pengguna)
+        function toggleModeUI() {
+            const mode = document.getElementById('engineMode').value;
+            const sampleWrapper = document.getElementById('sampleSizeWrapper');
+            const segmentWrapper = document.getElementById('segmentWrapper');
+
+            if (mode === 'sample') {
+                sampleWrapper.classList.remove('hidden');
+                segmentWrapper.classList.add('hidden'); // Ekstraksi tidak membutuhkan segmentasi kelompok
+            } else {
+                sampleWrapper.classList.add('hidden');
+                segmentWrapper.classList.remove('hidden');
+            }
+            executeRenderPipeline();
+        }
+
+        function cleanFetchInputLines() {
+            return document.getElementById('inputData').value.split('\n').filter(line => line.trim() !== '');
+        }
+
+        function analyzeInputData() {
+            const lines = cleanFetchInputLines();
+            document.getElementById('statTotal').innerText = lines.length;
+
+            const numericValues = lines
+                .map(line => {
+                    const clean = line.replace(/[^0-9.-]/g, '');
+                    return clean !== '' && !isNaN(clean) ? Number(clean) : null;
+                })
+                .filter(val => val !== null);
+
+            if (numericValues.length > 0) {
+                document.getElementById('statMax').innerText = Math.max(...numericValues).toLocaleString('id-ID');
+                document.getElementById('statMin').innerText = Math.min(...numericValues).toLocaleString('id-ID');
+            } else {
+                document.getElementById('statMax').innerText = '-';
+                document.getElementById('statMin').innerText = '-';
+            }
+
+            const hasDuplicates = new Set(lines).size < lines.length;
+            document.getElementById('duplicateBadge').classList.toggle('hidden', !hasDuplicates || lines.length === 0);
+            document.getElementById('cleanDupesBtn').classList.toggle('hidden', !hasDuplicates || lines.length === 0);
+        }
+
+        // Drag and Drop Importer
+        const dropZone = document.getElementById('dropZone');
+        const inputArea = document.getElementById('inputData');
+
+        ['dragenter', 'dragover'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.add('border-indigo-500', 'bg-indigo-500/5'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/5'); }, false);
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (el) => { inputArea.value = el.target.result; analyzeInputData(); };
+                reader.readAsText(file);
+                document.getElementById('operationLog').innerText = `Sukses mengimpor berkas: ${file.name}`;
+            }
+        });
+
         function generateSampleData() {
             let sample = [];
-            for (let i = 1; i <= 300; i++) {
-                // Membuat angka random 5 digit sebagai contoh
-                sample.push(Math.floor(10000 + Math.random() * 90000));
-            }
-            document.getElementById('inputData').value = sample.join('\n');
-            updateLineCount('inputData', 'inputCount');
+            for (let i = 1; i <= 300; i++) sample.push(Math.floor(100000 + Math.random() * 900000));
+            inputArea.value = sample.join('\n');
+            analyzeInputData();
         }
 
-        // Fitur membersihkan layar input
-        function clearInput() {
-            document.getElementById('inputData').value = '';
-            document.getElementById('outputData').value = '';
-            updateLineCount('inputData', 'inputCount');
-            updateLineCount('outputData', 'outputCount');
+        function removeDuplicates() {
+            inputArea.value = [...new Set(cleanFetchInputLines())].join('\n');
+            analyzeInputData();
+        }
+
+        function resetWorkspace() {
+            inputArea.value = '';
+            rawShuffledData = [];
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchCounter').innerText = '';
+            document.getElementById('outputContainer').innerHTML = '<span class="text-slate-600 italic">Menunggu eksekusi pengocokan matriks data...</span>';
+            analyzeInputData();
             document.getElementById('copyBtn').disabled = true;
+            document.getElementById('downloadBtn').disabled = true;
         }
 
-        /**
-         * Algoritma High Shuffle (Fisher-Yates)
-         * Algoritma dengan kompleksitas O(n) yang memberikan keacakan mutlak & unbiased
-         */
-        function highShuffle(array) {
-            let currentIndex = array.length, randomIndex;
-
-            // Selama masih ada elemen yang belum dikocok
-            while (currentIndex !== 0) {
-                // Pilih elemen yang tersisa secara acak
-                randomIndex = Math.floor(Math.random() * currentIndex);
-                currentIndex--;
-
-                // Tukar dengan elemen saat ini
-                [array[currentIndex], array[randomIndex]] = [
-                    array[randomIndex], array[currentIndex]
-                ];
+        // Fisher-Yates Core Algoritma
+        function executeFisherYates(array) {
+            let m = array.length, t, i;
+            while (m) {
+                i = Math.floor(Math.random() * m--);
+                t = array[m]; array[m] = array[i]; array[i] = t;
             }
             return array;
         }
 
-        // Fungsi Utama Pemrosesan
-        function processShuffle() {
-            const inputArea = document.getElementById('inputData');
-            const outputArea = document.getElementById('outputData');
-            const copyBtn = document.getElementById('copyBtn');
+        function runQuantumShuffle() {
+            const lines = cleanFetchInputLines();
+            if (lines.length === 0) return alert("Isi data input terlebih dahulu.");
 
-            // Ambil data baris per baris
-            let lines = inputArea.value.split('\n').filter(line => line.trim() !== '');
+            const btn = document.getElementById('shuffleBtn');
+            const icon = document.getElementById('shuffleIcon');
+            const container = document.getElementById('outputContainer');
 
-            if (lines.length === 0) {
-                alert('Silakan masukkan data angka terlebih dahulu!');
-                return;
+            btn.disabled = true;
+            icon.classList.add('animate-spin-custom');
+            container.innerHTML = '<span class="animate-pulse text-indigo-400 font-bold uppercase tracking-widest">Menghitung Probabilitas Distribusi Kuantum...</span>';
+
+            setTimeout(() => {
+                rawShuffledData = executeFisherYates([...lines]);
+                executeRenderPipeline();
+
+                btn.disabled = false;
+                icon.classList.remove('animate-spin-custom');
+                document.getElementById('copyBtn').disabled = false;
+                document.getElementById('downloadBtn').disabled = false;
+                document.getElementById('operationLog').innerText = `Kocokan sukses untuk ${rawShuffledData.length} baris data.`;
+            }, 400);
+        }
+
+        // Safe Double-Pass Rendering Engine (Perbaikan Total Bug 1 & 2)
+        function executeRenderPipeline() {
+            if (rawShuffledData.length === 0) return;
+
+            const container = document.getElementById('outputContainer');
+            const query = document.getElementById('searchInput').value.trim();
+            const useNumbering = document.getElementById('toggleNumbering').checked;
+            const delimType = document.getElementById('delimiter').value;
+            const mode = document.getElementById('engineMode').value;
+
+            let currentData = [...rawShuffledData];
+            let plainResultText = "";
+            let delimChar = delimType === 'comma' ? ", " : (delimType === 'semicolon' ? "; " : "\n");
+
+            // Validasi Mode Ekstraksi Sampel (Fitur Baru v1.5.0)
+            if (mode === 'sample') {
+                const sampleInput = parseInt(document.getElementById('sampleSize').value) || 1;
+                const secureSize = Math.min(Math.max(sampleInput, 1), currentData.length);
+                currentData = currentData.slice(0, secureSize);
             }
 
-            // Lakukan pengocokan tingkat tinggi dengan menduplikasi array agar data asli aman
-            let shuffledLines = highShuffle([...lines]);
+            // Validasi Segmentasi & Penyusunan Plain Text Murni (Fixed Bug 2)
+            const groupSize = parseInt(document.getElementById('groupSize').value) || 0;
+            if (mode === 'all' && groupSize > 0) {
+                let chunks = [];
+                for (let i = 0; i < currentData.length; i += groupSize) {
+                    let chunk = currentData.slice(i, i + groupSize);
+                    let header = `[ GRUP ${Math.floor(i / groupSize) + 1} ]\n`;
+                    let body = chunk.map((val, idx) => (useNumbering ? `${i + idx + 1}. ` : "") + val).join(delimChar);
+                    chunks.push(header + body);
+                }
+                plainResultText = chunks.join('\n\n' + "=".repeat(20) + '\n\n');
+            } else {
+                plainResultText = currentData.map((val, idx) => (useNumbering ? `${idx + 1}. ` : "") + val).join(delimChar);
+            }
 
-            // Tampilkan ke output
-            outputArea.value = shuffledLines.join('\n');
-            
-            // Update counter output dan aktifkan tombol salin
-            updateLineCount('outputData', 'outputCount');
-            copyBtn.disabled = false;
+            // Double-Pass Safe Tokenizer (Solusi Mutakhir Bug 1 - Kebal dari Karakter Kebetulan)
+            if (query !== "") {
+                const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                const regex = new RegExp(`(${escapedQuery})`, 'gi');
+                
+                // Pisahkan string berdasarkan teks pencarian murni sebelum dikonversi ke HTML
+                const stringTokens = plainResultText.split(regex);
+                let totalMatch = 0;
+
+                const secureHtmlOutput = stringTokens.map(token => {
+                    if (token.toLowerCase() === query.toLowerCase()) {
+                        totalMatch++;
+                        return `<span class="highlight-match">${escapeHtmlEntities(token)}</span>`;
+                    }
+                    return escapeHtmlEntities(token);
+                }).join('');
+
+                document.getElementById('searchCounter').innerText = `${totalMatch} Ditemukan`;
+                container.innerHTML = secureHtmlOutput;
+
+                // Gulir otomatis ke target pencarian pertama
+                const target = container.querySelector('.highlight-match');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                document.getElementById('searchCounter').innerText = "";
+                container.innerText = plainResultText;
+            }
         }
 
-        // Fungsi menyalin teks ke clipboard dengan UI feedback
-        function copyToClipboard() {
-            const outputArea = document.getElementById('outputData');
-            const copyBtn = document.getElementById('copyBtn');
-            
-            if (!outputArea.value) return;
+        function escapeHtmlEntities(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
 
-            navigator.clipboard.writeText(outputArea.value).then(() => {
-                const originalText = copyBtn.innerHTML;
-                copyBtn.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span class="text-emerald-400">Tersalin!</span>
-                `;
-                copyBtn.classList.add('border', 'border-emerald-500/30');
-                
-                setTimeout(() => {
-                    copyBtn.innerHTML = originalText;
-                    copyBtn.classList.remove('border', 'border-emerald-500/30');
-                }, 2000);
-            }).catch(err => {
-                console.error('Gagal menyalin teks: ', err);
+        function copyResultsToClipboard() {
+            navigator.clipboard.writeText(document.getElementById('outputContainer').innerText).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.innerText = "SUKSES!";
+                setTimeout(() => { btn.innerText = "SALIN DATA"; }, 1200);
             });
         }
+
+        function downloadResultFile() {
+            const blob = new Blob([document.getElementById('outputContainer').innerText], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `quantum_shuffled_${Date.now()}.txt`;
+            a.click();
+        }
+
+        document.getElementById('toggleNumbering').addEventListener('change', executeRenderPipeline);
+        document.getElementById('delimiter').addEventListener('change', executeRenderPipeline);
+        document.getElementById('groupSize').addEventListener('input', executeRenderPipeline);
+        document.getElementById('sampleSize').addEventListener('input', executeRenderPipeline);
     </script>
 </body>
 </html>
